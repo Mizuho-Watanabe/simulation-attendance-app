@@ -34,11 +34,11 @@ class AdminLoginController extends Controller
     {
         Auth::logout();
 
-        // セッションの再生成なども行うとより安全です
+        // セッションの再生成
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // ログアウト後の行き先を指定してリダイレクトする
+        // ログアウト後の行き先を指定してリダイレクト
         return redirect('/admin/login');
     }
 }
