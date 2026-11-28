@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -12,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\AttendanceRecord;
 use Carbon\Carbon;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -47,6 +49,24 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    /**
+     * このuserが持つattendance_recordsを取得
+     */
+    public function sendEmailVerificationNotification()
+    {
+        \Illuminate\Auth\Notifications\VerifyEmail::toMailUsing(function ($notifiable, string $url) {
+            return (new \Illuminate\Notifications\Messages\MailMessage)
+                ->subject('メールアドレスの確認')
+                ->greeting('ご登録ありがとうございます。')
+                ->line('以下のボタンをクリックして、メールアドレスの確認を完了してください。')
+                ->action('メールアドレスを確認する', $url)
+                ->line('このメールに心当たりがない場合は、このまま破棄してください。')
+                ->salutation('今後ともよろしくお願いいたします。');
+        });
+
+        $this->notify(new \Illuminate\Auth\Notifications\VerifyEmail);
+    }
 
     /**
      * このuserが持つattendance_recordsを取得
