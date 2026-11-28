@@ -280,4 +280,34 @@ class AdminController extends Controller
 
         return redirect('/stamp_correction_request/approve/' . $application->id);
     }
+
+    //csv出力
+    public function export(Request $request, User $user)
+    {
+        $admin = Auth::user();
+
+        $date = Carbon::parse($request->year_month);
+        $targetAttendanceRecords = AttendanceRecord::where('user_id', $request->user_id)
+                ->whereBetween('date', [$date->format('Y-m-01'), $date->format('Y-m-t')])
+                ->get();
+
+         return response()->streamDownload(function () use ($targetAttendanceRecords) {
+            $handle = fopen('php://output', 'w');
+            // BOMを追加（Excel対応）
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['日付', '出勤', '退勤', '休憩', '合計']);
+            foreach ($targetAttendanceRecords as $targetAttendanceRecord) {
+                fputcsv($handle, [
+                    $targetAttendanceRecord->date,
+                    $targetAttendanceRecord->clock_in,
+                    $targetAttendanceRecord->clock_out,
+                    $targetAttendanceRecord->total_break_time,
+                    $targetAttendanceRecord->total_time,
+                ]);
+            }
+            fclose($handle);
+        }, 'targetAttendanceRecords_'.now()->format('Ymd_His').'.csv', [
+            'Content-Type' => 'text/csv',
+        ]);
+    }
 }

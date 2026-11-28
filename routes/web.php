@@ -64,7 +64,7 @@ Route::get('/admin/login', [AdminLoginController::class, 'showLoginForm']);
 Route::post('/admin/login', [AdminLoginController::class, 'login']);
 
 //管理者ユーザー：CheckAdminMiddlewareにて管理者チェックおよびAdminControllerで機能実装
-Route::middleware('check.admin')->group(function () {
+Route::middleware(['check.admin', 'verified'])->group(function () {
     Route::get('/admin/attendance/list', [AdminController::class, 'index']);
     Route::get('/admin/attendance/{attendance_record}', [AdminController::class, 'show']);
     Route::post('/attendance/{attendance_record}', [AdminController::class, 'update']);
@@ -73,4 +73,5 @@ Route::middleware('check.admin')->group(function () {
     Route::get('/stamp_correction_request/approve/{application}', [AdminController::class, 'applicationShow']);
     Route::post('/stamp_correction_request/approve/{application}', [AdminController::class, 'approval']);
     Route::post('/admin/logout', [AdminLoginController::class, 'logout']);
+    Route::post('/export', [AdminController::class, 'export']);
 });
