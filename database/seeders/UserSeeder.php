@@ -19,12 +19,14 @@ class UserSeeder extends Seeder
             ['name' => 'user1',
             'password' => Hash::make('password'),
             'admin_status' => '0',
+            'email_verified_at' => now(),
         ]);
 
         User::firstOrCreate([ 'email' => 'user2@example.com'],
             ['name' => 'user2',
             'password' => Hash::make('password'),
             'admin_status' => '0',
+            'email_verified_at' => now(),
         ]);
     
         //管理者ユーザーを1人登録
@@ -32,6 +34,7 @@ class UserSeeder extends Seeder
             ['name' => 'user3',
             'password' => Hash::make('password'),
             'admin_status' => '1',
+            'email_verified_at' => now(),
         ]);
     }
 }

@@ -57,6 +57,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         }
         return app(AttendanceController::class)->applicationList();
     });
+
+    Route::get('/attendance/report', [AttendanceController::class, 'report']);
 });
 
 //管理者ユーザー：以下のルートとAdminLoginControllerを使用してログイン
