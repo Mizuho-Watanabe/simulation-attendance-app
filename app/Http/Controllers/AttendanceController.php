@@ -188,4 +188,96 @@ class AttendanceController extends Controller
 
         return view('user.user-application-list', compact('user', 'formattedApplications'));
     }
+
+    //マイ勤怠レポート画面表示
+    public function report ()
+    {
+        $user = Auth::user();
+
+        //サマリー
+        $date = Carbon::now();
+        //6ヶ月分のデータ取得
+        $startDate = Carbon::now()->subMonths(5)->startOfMonth();
+        $sixMonthRecords = AttendanceRecord::where('user_id', $user->id)
+                ->whereBetween('date', [$startDate->format('Y-m-01'), $date->format('Y-m-t')])
+                ->get();
+        
+        $total_work_minutes = 0;
+        $total_overtime_minutes = 0;
+        foreach ($sixMonthRecords as $sixMonthRecord) {
+
+            $total_time = $sixMonthRecord->total_time;
+            [$hours, $minutes] = explode(':', $total_time);
+            $work_minutes = ((int) $hours * 60) + (int) $minutes;
+            $total_work_minutes += $work_minutes;
+
+            $overTime = max(0, $work_minutes - 480);
+            $total_overtime_minutes += $overTime;
+        }
+
+        $workingDays = $sixMonthRecords->count();
+        $avg_work_minutes = $total_work_minutes / $workingDays;
+
+        $summary = [
+            'total_work_minutes' => $total_work_minutes,
+            'total_overtime_minutes' => $total_overtime_minutes,
+            'avg_work_minutes' => $avg_work_minutes,
+        ];
+
+        //月次推移
+        //6ヶ月分のデータ取得
+        $startDate = Carbon::now()->subMonths(5)->startOfMonth();
+        $monthlyRecords = $sixMonthRecords->groupBy(function ($sixMonthRecords) {
+            return Carbon::parse($sixMonthRecords->date)->format('Y-m');
+        });
+        //月次勤怠集計のための計算
+        $monthlyTrend = [];
+        foreach ($monthlyRecords as $month => $monthlyRecord) {
+
+            $monthly_work_minutes = $monthlyRecord->sum(function ($sixMonthRecords) {
+                $daily_total_time = $sixMonthRecords->total_time;
+                [$hours, $minutes] = explode(':', $daily_total_time);
+                return max(0, ($hours * 60) + $minutes);
+            });
+
+            $monthly_overtime_minutes = $monthlyRecord->sum(function ($sixMonthRecords) {
+                $daily_total_time = $sixMonthRecords->total_time;
+                [$hours, $minutes] = explode(':', $daily_total_time);
+                return max(0, (($hours * 60) + $minutes) - 480);
+            });
+
+            $monthlyTrend[] = [
+                'month' => Carbon::parse($month)->format('m'),
+                'work_minutes' => $monthly_work_minutes,
+                'overtime_minutes' => $monthly_overtime_minutes,
+            ];
+        }
+
+        //異常検知
+        $targetAttendanceRecords = AttendanceRecord::where('user_id', $user->id)
+                ->whereBetween('date', [$date->format('Y-m-01'), $date->format('Y-m-t')])
+                ->get();
+        $lateCount = $targetAttendanceRecords->filter(function ($targetAttendanceRecord) {
+            return $targetAttendanceRecord->clock_in > '09:00:00';
+        })->count();
+        $earlyLeaveCount = $targetAttendanceRecords->filter(function ($targetAttendanceRecord) {
+            return $targetAttendanceRecord->clock_out < '18:00:00';
+        })->count();
+        $longWorkCount = $targetAttendanceRecords->filter(function ($targetAttendanceRecord) {
+            $dailyTotalTime = $targetAttendanceRecord->total_time;
+            [$hours, $minutes] = explode(':', $dailyTotalTime);
+            $dailyTotalMinutes = ((int) $hours * 60) + (int) $minutes;
+            return $dailyTotalMinutes > 600;
+        })->count();
+        
+        $anomalies = [
+            'late_count' => $lateCount,
+            'early_leave_count' => $earlyLeaveCount,
+            'long_work_count' => $longWorkCount,
+        ];
+
+        //dd($summary);
+
+        return view('reports.index', compact('summary', 'monthlyTrend', 'anomalies'));
+    }
 }

@@ -14,7 +14,7 @@ class AttendanceRecordSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = User::all();
+        $users = User::whereIn('id', [2,3])->get();
 
         foreach ($users as $user) {
             //過去6ヶ月分の(仮に土日を除いた)週5日のループ
