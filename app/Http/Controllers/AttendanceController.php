@@ -37,8 +37,8 @@ class AttendanceController extends Controller
                     ->first();
         $action = $request->input('action');
 
-        //レコードがなければAttendanceRecordレコードを新規作成
-        if (!$attendance) {
+        //clock_inがおされたらAttendanceRecordレコードを新規作成
+        if ($action === 'clock_in') {
             AttendanceRecord::create([
                 'user_id' => $user->id,
                 'date' => $today,
