@@ -16,7 +16,13 @@ class AdminLoginController extends Controller
     public function login(Request $request)
     {
         //認証
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required'],
+    ], [
+        'email.required' => 'メールアドレスを入力してください',
+        'password.required' => 'パスワードを入力してください',
+    ]);
 
         if (Auth::attempt($credentials)) {
             if (Auth::user()->admin_status === '管理者') {
@@ -24,10 +30,18 @@ class AdminLoginController extends Controller
                 return redirect('/admin/attendance/list');
             }
 
-            return back()->withErrors([
-                'email' => '管理者権限がありません',
-            ]);
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => 'ログイン情報が登録されていません',
+                ]);
         }
+
+        return back()
+        ->withInput($request->only('email'))
+        ->withErrors([
+            'email' => 'ログイン情報が登録されていません',
+        ]);
     }
 
     public function logout(Request $request)
