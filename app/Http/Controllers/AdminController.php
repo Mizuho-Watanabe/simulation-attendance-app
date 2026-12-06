@@ -23,8 +23,8 @@ class AdminController extends Controller
         $date = $request->filled('date')
             ? Carbon::parse($request->query('date'))
             : Carbon::today();
-        $previousDay = $date->copy()->subDay(1);
-        $nextDay = $date->copy()->addDay(1);
+        $previousDay = $date->copy()->subDay(1)->format('Y-m-d');
+        $nextDay = $date->copy()->addDay(1)->format('Y-m-d');
 
         $users = User::whereHas('attendance_records', function ($query) use ($date) {
             $query->where('date', $date);

@@ -104,7 +104,7 @@ class AttendanceController extends Controller
             ? Carbon::parse($request->query('date'))
             : Carbon::today();
         $previousMonth = $date->copy()->subMonth(1)->format('Y-m-01');
-        $nextMonth = $date->copy()->addMonth(1);
+        $nextMonth = $date->copy()->addMonth(1)->format('Y-m-01');
 
         $formattedAttendanceRecords = AttendanceRecord::where('user_id', $user->id)
                 ->whereBetween('date', [$date->format('Y-m-01'), $date->format('Y-m-t')])
