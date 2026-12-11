@@ -50,8 +50,8 @@ class AdminController extends Controller
 
         $attendanceRecord = [
             'id' => $attendance_record->id,
-            'year' => Carbon::parse($attendance_record->date),
-            'date' => Carbon::parse($attendance_record->date),
+            'year' => Carbon::parse($attendance_record->date)->format('Y年'),
+            'date' => Carbon::parse($attendance_record->date)->format('m月d日'),
             'clock_in' => $attendance_record->clock_in,
             'clock_out' => $attendance_record->clock_out,
             'breaks' => $breaks,
