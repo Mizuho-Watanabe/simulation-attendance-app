@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\AttendanceRecord;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +19,7 @@ class ApplicationFactory extends Factory
     {
         return [
             'attendance_record_id' => AttendanceRecord::factory(),
-            'date' => $this->faker->dateTimeBetween($startDate = '-6 months', $endDate = 'now'),
+            'new_date' => $this->faker->dateTimeBetween($startDate = '-6 months', $endDate = 'now')->format('Y-m-d'),
             'new_clock_in' => '9:30',
             'new_clock_out' => '18:30',
             'approval_status' => '0',
