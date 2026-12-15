@@ -225,7 +225,7 @@ class AdminController extends Controller
             //修正後の勤務時間・休憩時間を取得し、テーブルを更新する
             $attendance_record = AttendanceRecord::where('id', $application->attendance_record_id)
                     ->first();
-           $new_break_ins = $request->input('new_break_in', []);
+            $new_break_ins = $request->input('new_break_in', []);
             $new_break_outs = $request->input('new_break_out', []);
             $validBreaks = [];
 
