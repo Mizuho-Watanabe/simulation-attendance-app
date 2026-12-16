@@ -276,8 +276,6 @@ class AttendanceController extends Controller
             'long_work_count' => $longWorkCount,
         ];
 
-        //dd($summary);
-
         return view('reports.index', compact('summary', 'monthlyTrend', 'anomalies'));
     }
 }

@@ -20,10 +20,10 @@ class AttendanceRecordFactory extends Factory
         return [
             'user_id' => User::factory(),
             'date' => $this->faker->dateTimeBetween($startDate = '-6 months', $endDate = 'now'),
-            'clock_in' => '9:00',
-            'clock_out' => '18:00',
-            'total_break_time' => '1:00',
-            'total_time' => '8:00',
+            'clock_in' => '09:00:00',
+            'clock_out' => '18:00:00',
+            'total_break_time' => '1:00:00',
+            'total_time' => '8:00:00',
             'attendance_status' => '3',
         ];
     }
