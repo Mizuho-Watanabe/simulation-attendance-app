@@ -23,8 +23,8 @@ class AdminController extends Controller
         $date = $request->filled('date')
             ? Carbon::parse($request->query('date'))
             : Carbon::today();
-        $previousDay = $date->copy()->subDay(1);
-        $nextDay = $date->copy()->addDay(1);
+        $previousDay = $date->copy()->subDay(1)->format('Y-m-d');
+        $nextDay = $date->copy()->addDay(1)->format('Y-m-d');
 
         $users = User::whereHas('attendance_records', function ($query) use ($date) {
             $query->where('date', $date);
@@ -50,8 +50,8 @@ class AdminController extends Controller
 
         $attendanceRecord = [
             'id' => $attendance_record->id,
-            'year' => Carbon::parse($attendance_record->date),
-            'date' => Carbon::parse($attendance_record->date),
+            'year' => Carbon::parse($attendance_record->date)->format('Y年'),
+            'date' => Carbon::parse($attendance_record->date)->format('m月d日'),
             'clock_in' => $attendance_record->clock_in,
             'clock_out' => $attendance_record->clock_out,
             'breaks' => $breaks,
@@ -225,7 +225,7 @@ class AdminController extends Controller
             //修正後の勤務時間・休憩時間を取得し、テーブルを更新する
             $attendance_record = AttendanceRecord::where('id', $application->attendance_record_id)
                     ->first();
-           $new_break_ins = $request->input('new_break_in', []);
+            $new_break_ins = $request->input('new_break_in', []);
             $new_break_outs = $request->input('new_break_out', []);
             $validBreaks = [];
 

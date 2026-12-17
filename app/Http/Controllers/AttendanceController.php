@@ -37,8 +37,8 @@ class AttendanceController extends Controller
                     ->first();
         $action = $request->input('action');
 
-        //レコードがなければAttendanceRecordレコードを新規作成
-        if (!$attendance) {
+        //clock_inがおされたらAttendanceRecordレコードを新規作成
+        if ($action === 'clock_in') {
             AttendanceRecord::create([
                 'user_id' => $user->id,
                 'date' => $today,
@@ -104,7 +104,7 @@ class AttendanceController extends Controller
             ? Carbon::parse($request->query('date'))
             : Carbon::today();
         $previousMonth = $date->copy()->subMonth(1)->format('Y-m-01');
-        $nextMonth = $date->copy()->addMonth(1);
+        $nextMonth = $date->copy()->addMonth(1)->format('Y-m-01');
 
         $formattedAttendanceRecords = AttendanceRecord::where('user_id', $user->id)
                 ->whereBetween('date', [$date->format('Y-m-01'), $date->format('Y-m-t')])
@@ -216,7 +216,11 @@ class AttendanceController extends Controller
         }
 
         $workingDays = $sixMonthRecords->count();
-        $avg_work_minutes = $total_work_minutes / $workingDays;
+        if ($workingDays != 0) {
+            $avg_work_minutes = $total_work_minutes / $workingDays;
+        } else {
+            $avg_work_minutes = 0;
+        }
 
         $summary = [
             'total_work_minutes' => $total_work_minutes,
@@ -275,8 +279,6 @@ class AttendanceController extends Controller
             'early_leave_count' => $earlyLeaveCount,
             'long_work_count' => $longWorkCount,
         ];
-
-        //dd($summary);
 
         return view('reports.index', compact('summary', 'monthlyTrend', 'anomalies'));
     }

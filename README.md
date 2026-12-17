@@ -53,7 +53,7 @@
 - Docker
 
 ## ER図
-![ER図](./images/er-diagram.png)
+![ER図](./public/images/20261107er-diagram.png)
 
 ## APIエンドポイント一覧
 - 
