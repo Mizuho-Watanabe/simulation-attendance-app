@@ -216,7 +216,11 @@ class AttendanceController extends Controller
         }
 
         $workingDays = $sixMonthRecords->count();
-        $avg_work_minutes = $total_work_minutes / $workingDays;
+        if ($workingDays != 0) {
+            $avg_work_minutes = $total_work_minutes / $workingDays;
+        } else {
+            $avg_work_minutes = 0;
+        }
 
         $summary = [
             'total_work_minutes' => $total_work_minutes,
