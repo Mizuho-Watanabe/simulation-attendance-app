@@ -20,6 +20,7 @@ return new class extends Migration
             $table->time('total_break_time')->default('00:00');
             $table->time('total_time')->nullable();
             $table->tinyInteger('attendance_status')->default('0');
+            $table->string('comment')->nullable();
             $table->timestamps();
         });
     }

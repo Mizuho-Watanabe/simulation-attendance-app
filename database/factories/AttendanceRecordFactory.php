@@ -25,6 +25,7 @@ class AttendanceRecordFactory extends Factory
             'total_break_time' => '1:00:00',
             'total_time' => '8:00:00',
             'attendance_status' => '3',
+            'comment' => '',
         ];
     }
 }
