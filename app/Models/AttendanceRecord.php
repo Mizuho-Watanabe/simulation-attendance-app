@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\hasMany;
+use Illuminate\Database\Eloquent\Relations\hasOne;
 
 class AttendanceRecord extends Model
 {
@@ -24,6 +25,7 @@ class AttendanceRecord extends Model
         'total_break_time',
         'total_time',
         'attendance_status',
+        'comment',
     ];
 
     /**
@@ -49,5 +51,4 @@ class AttendanceRecord extends Model
     {
         return $this->hasMany(Application::class);
     }
-
 }
