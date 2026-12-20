@@ -109,12 +109,6 @@ class AttendanceRecordController extends Controller
      */
     public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord)
     {
-        \Illuminate\Support\Facades\Log::info('auth_user_check', [
-    'id' => $request->user()?->id,
-    'admin_status' => $request->user()?->admin_status,
-    'type' => gettype($request->user()?->admin_status),
-]);
-
         $validated = $request->validated();
 
         $date = $validated['date'] ?? $attendanceRecord->date;
