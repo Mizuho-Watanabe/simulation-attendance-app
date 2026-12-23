@@ -40,7 +40,7 @@ class AdminController extends Controller
     //勤怠詳細画面の表示
     public function show(AttendanceRecord $attendance_record)
     {
-        $user = Auth::user();
+        $adminUser = Auth::user();
         $application = Application::where('attendance_record_id', $attendance_record->id)
                 ->latest()
                 ->first();
@@ -48,6 +48,7 @@ class AdminController extends Controller
                 ->get()
                 ->toArray();
 
+        $user = User::where('id', $attendance_record->user_id)->first();
         $attendanceRecord = [
             'id' => $attendance_record->id,
             'year' => Carbon::parse($attendance_record->date)->format('Y年'),
@@ -64,7 +65,6 @@ class AdminController extends Controller
     //勤怠詳細画面から直接修正する
     public function update(ApplicationRequest $request, AttendanceRecord $attendance_record)
     {
-
         $user = Auth::user();
 
         DB::transaction(function () use ($request, $attendance_record) {
@@ -104,6 +104,11 @@ class AdminController extends Controller
                 'break_in'  => $break['break_in'],
                 'break_out' => $break['break_out'],
                 ]);
+                NewBreaktime::create([
+                'application_id' => $application->id,
+                'new_break_in'  => $break['break_in'],
+                'new_break_out' => $break['break_out'],
+                ]);
             }
         }
 
@@ -132,7 +137,6 @@ class AdminController extends Controller
             'total_break_time' => $total_break_time,
             'total_time' => $total_time,
             ]);
-
         });
 
         return redirect('/admin/attendance/list');
