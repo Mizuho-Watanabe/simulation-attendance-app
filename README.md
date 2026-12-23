@@ -1,6 +1,9 @@
 # アプリケーション名
 - 「勤怠管理アプリ」
 
+## 作成者
+- 渡辺瑞穂
+
 ## 環境構築手順
 - このプロジェクトをローカル環境で動かすための手順
 
@@ -52,15 +55,31 @@
 - Nginx
 - Docker
 
+## 機能一覧
+- ・ユーザー認証(登録、ログイン、ログアウト)
+- ・勤怠登録、一覧取得、詳細取得
+- ・修正申請、一覧取得
+- ・スタッフ一覧取得、スタッフ別勤怠一覧取得およびそのCSV出力
+- ・修正申請の承認
+- ・レポート(サマリー、月次推移、異常検知)
+- ・公開API
+
+## テスト実行
+- sail artisan test
+
 ## ER図
 ![ER図](./public/images/20261107er-diagram.png)
 
 ## APIエンドポイント一覧
-- 
+認証不要の公開APIです。全エンドポイントは「/api/v1プレフィックス」配下に定義されています。
+| HTTPメソッド | URL | 概要 |
+| :-- | :-- | :-- |
+| GET | /api/v1/attendance-records | 勤怠一覧(検索・ページネーション付き) |
+| GET | /api/v1/attendance-records/{attendanceRecord} | 勤怠詳細 |
+| POST | /api/v1/attendance-records | 勤怠新規登録 |
+| PUT | /api/v1/attendance-records/{attendanceRecord} | 勤怠更新 |
+| DELETE | /api/v1/attendance-records/{attendanceRecord} | 勤怠削除 |
 
 ## URL
 - 開発環境 :　http://localhost
 - phpMyAdmin : http://localhost:8080
-
-## 作成者
-- 渡辺瑞穂
